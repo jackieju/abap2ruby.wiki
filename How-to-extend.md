@@ -12,5 +12,9 @@ Clone CPP2Ruby
 
 `cd abap2ruby`
 
+Strongly recommend: install syntax highlight for EBNF file(.atg). 
+
+You can download it here [https://github.com/jackieju/abap2ruby/tree/master/ebnf_cocor_syntax_highlight.txt](https://github.com/jackieju/abap2ruby/tree/master/ebnf_cocor_syntax_highlight.txt)
 
 # Case 1: extend WRITE keyword
+
