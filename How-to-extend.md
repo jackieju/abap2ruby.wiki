@@ -67,7 +67,21 @@ WriteStatement =   (. param_hash = {} .) "WRITE"
   . 
 </pre>
 Save abap.atg, and run ./go under cocoR/, will regenerate the translator.
+
+The code between "(." and ".)" will be placed in generated parser. You can find it in cparser.rb
+
+The first code block initialize a hash.
+
+The 2nd code block get value from last parsed unterminal and store it into the hash.
+
+"lus" means last unterminal string, the string value return from last unterminal.
+
+The last code block set the translation result for current rule.
+
+"src()" set the result for current parsing unterminal(rule).
+
 Then run "ruby translate.rb <your abap file>", It will generate ruby code:
+
 <pre>
 write(s: sy.abcde)
 </pre> 
@@ -96,3 +110,32 @@ This will generate code:
 write(col: 0, s: 'SY-ABCDE')
 ```
 Done !
+
+# Case 3: Extend in easy mode
+e.g.
+<pre>
+stASSERT = "ASSERT" [ ["ID" identifier ["SUBKEY" identifier]] 
+         ["FIELDS" identifier ] 
+         "CONDITION" ] LogExp  "." (.make.) .
+</pre>
+It will translate ASSERT statment to ruby code
+<pre>
+     assert()
+</pre>
+
+But it's actually an empty call. So you can add more work in abap.atg
+
+<pre>
+stASSERT = "ASSERT" [ ["ID" identifier (.cp[:id]=prevString.)["SUBKEY" identifier(.cp[:subkey]=prevString.)]] 
+         ["FIELDS" identifier (.cp[:fields]=lus.)] 
+         "CONDITION" ] LogExp (.cp[:o]=lus.) "." (.make.) .
+</pre>
+then it will translate the real assert statment.
+e.g.
+<pre>
+ASSERT sy-subrc = 0.
+</pre>
+will output ruby code:
+<pre>
+  assert(o:sy.subrc == 0)
+</pre>
