@@ -3,17 +3,21 @@
 
 * Clone this repo
 
-`https://github.com/jackieju/abap2ruby.git`
+<pre>
+git clone https://github.com/jackieju/abap2ruby.git
+</pre>
 
 * Clone CPP2Ruby
 
-`cd ..`
+<pre>
+cd ..
+git clone https://github.com/jackieju/CPP2Ruby.git
+cd abap2ruby
+</pre>
 
-`git clone https://github.com/jackieju/CPP2Ruby.git`
+* Strongly recommend: 
 
-`cd abap2ruby`
-
-* Strongly recommend: install syntax highlight for EBNF file(.atg). 
+Install syntax highlight for EBNF file(.atg) on you code editor(textmate, sublime...)
 
 You can download it here [https://github.com/jackieju/abap2ruby/tree/master/ebnf_cocor_syntax_highlight.txt](https://github.com/jackieju/abap2ruby/tree/master/ebnf_cocor_syntax_highlight.txt)
 
@@ -39,7 +43,7 @@ If you do nothing, the translator will generate original ABAP code.
 WRITE  SY-ABCDE 
 </pre>
 
-Now Let put some code in abap.atg
+Now Let's put some code in abap.atg
 <pre>
 WriteStatement =   (. param_hash = {} .) "WRITE" 
     (
@@ -65,6 +69,30 @@ WriteStatement =   (. param_hash = {} .) "WRITE"
 Save abap.atg, and run ./go under cocoR/, will regenerate the translator.
 Then run "ruby translate.rb <your abap file>", It will generate ruby code:
 <pre>
-write(s: ["sy.abcde"])
+write(s: sy.abcde)
 </pre> 
+Done !
+
+# Case 2: extend more WRITE keyword
+Now you'd like this translator can work for more syntax of WRITE keyword.
+e.g.
+<pre>
+WRITE /5 'SY-ABCDE' .
+</pre>
+To make this work, you just add more code in the rule for WriteStatement:
+```
+WriteStatement =   (. param_hash = {} .) "WRITE" 
+    (
+        {["AT"] ["/"][number 
+         (. param_hash["col"] = curString().to_i .)
+         ][ "(" (Expression | "*" | "**") ")" ]} [Expression] 
+         (.
+             param_hash["s"] = lus
+         .)
+          {
+```
+This will generate code:
+```
+write(col: 0, s: 'SY-ABCDE')
+```
 Done !
