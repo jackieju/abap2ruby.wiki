@@ -73,7 +73,7 @@ write(s: sy.abcde)
 </pre> 
 Done !
 
-# Case 2: extend more WRITE keyword
+# Case 2: extend more for WRITE keyword
 Now you'd like this translator can work for more syntax of WRITE keyword.
 e.g.
 <pre>
